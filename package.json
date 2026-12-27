@@ -17,6 +17,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource/barlow-condensed": "^6.0.1",
+    "@ofcourse-horse/sdk": "https://codeload.github.com/ofcourse-horse/sdk/tar.gz/bd74f650b16b49e2f8a9f51d8194c80b8bf3e533",
     "@usefragments/ui": "^4.5.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
