@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@fontsource-variable/inter@6.0.1'
+  - '@fontsource/barlow-condensed@6.0.1'
