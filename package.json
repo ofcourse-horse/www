@@ -8,6 +8,7 @@
     "dev": "vite --port 4321",
     "start": "vite --port 4321",
     "lint": "oxlint --react-plugin --deny-warnings .",
+    "test": "node --test stamps.test.js",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -17,7 +18,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource/barlow-condensed": "^6.0.1",
-    "@ofcourse-horse/sdk": "https://codeload.github.com/ofcourse-horse/sdk/tar.gz/bd74f650b16b49e2f8a9f51d8194c80b8bf3e533",
+    "@ofcourse-horse/sdk": "https://codeload.github.com/ofcourse-horse/sdk/tar.gz/3ffd0934480c3e540364c65f5225a86c1ff17015",
     "@usefragments/ui": "^4.5.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",

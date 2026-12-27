@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { catalog, mount } from "@ofcourse-horse/sdk";
 import { Button } from "@usefragments/ui";
-import { Gamepad2, Play, X, Zap } from "lucide-react";
+import { Gamepad2, Play, Zap } from "lucide-react";
 
+import { collected, updateBook, challenges } from "./stamps";
 const root = import.meta.env.VITE_GAMES_URL || "https://games.ofcourse.horse/";
 async function read(url, signal) {
   const response = await fetch(url, {
@@ -21,6 +22,16 @@ async function read(url, signal) {
 
 export function useGames() {
   const [games, setGames] = useState(null);
+  const [book, setBook] = useState(false);
+  const [earned, setEarned] = useState({});
+  const progress = useCallback(
+    (id, day) => {
+      const result = updateBook(games, id, day);
+      setEarned(result.earned);
+      return result.awards;
+    },
+    [games],
+  );
   const [active, open] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -28,6 +39,11 @@ export function useGames() {
       .then(({ data, url }) => {
         const list = catalog(data, new URL("./", url));
         setGames(list);
+        try {
+          setEarned(updateBook(list).earned);
+        } catch {
+          /* Storage may be disabled. */
+        }
         const id = new URLSearchParams(location.search).get("game");
         if (id) open(list.find((g) => g.id === id) || null);
       })
@@ -36,25 +52,19 @@ export function useGames() {
       });
     return () => controller.abort();
   }, []);
-  function close() {
+  function close(destination) {
+    setBook(destination === "stamps");
+    requestAnimationFrame(() =>
+      document.querySelector("#arcade")?.scrollIntoView(),
+    );
     if (new URLSearchParams(location.search).has("game"))
       history.replaceState(null, "", location.pathname + "#arcade");
     open(null);
   }
-  return { games, active, open, close };
+  return { games, active, open, close, book, setBook, earned, progress };
 }
 
-function collected(game) {
-  try {
-    return (
-      JSON.parse(localStorage.getItem("horse:v1:" + game.id + ":stamps")) || []
-    );
-  } catch {
-    return [];
-  }
-}
-export function Arcade({ games, open }) {
-  const [book, setBook] = useState(false);
+export function Arcade({ games, open, book, setBook, earned }) {
   return (
     <section className="wrap" id="arcade">
       <div className="row">
@@ -75,6 +85,30 @@ export function Arcade({ games, open }) {
           ))}
         </div>
       </div>
+      {book && games?.length > 0 && (
+        <section className="challenges">
+          <h3>
+            Arcade stamps · {Object.keys(earned).length} / {challenges.length}
+          </h3>
+          <p>
+            Take a shift at the station, the toll plaza and the drawbridges.
+          </p>
+          <ul>
+            {challenges.map(([id, title, hint]) => (
+              <li key={id} className={earned[id] ? "won" : ""}>
+                <span aria-label={earned[id] ? "Earned" : "Locked"}>
+                  {earned[id] ? "★" : "☆"}
+                </span>
+                <div>
+                  <strong>{title}</strong>
+                  <br />
+                  {hint}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {!games ? (
         <p role="status">Loading games…</p>
       ) : !games.length ? (
@@ -123,7 +157,13 @@ export function Arcade({ games, open }) {
   );
 }
 
-export function Player({ game, close }) {
+export function Player({ game, close, progress }) {
+  const [award, setAward] = useState("");
+  useEffect(() => {
+    if (!award) return;
+    const timeout = setTimeout(() => setAward(""), 4000);
+    return () => clearTimeout(timeout);
+  }, [award]);
   const dialog = useRef(),
     frame = useRef(),
     session = useRef();
@@ -137,6 +177,18 @@ export function Player({ game, close }) {
       .then(({ data }) => {
         if (controller.signal.aborted) return;
         session.current = mount(frame.current, game, data, (type, value) => {
+          if (type === "exit") dialog.current.close(value);
+          if (type === "finishDay" || type === "stamps") {
+            try {
+              const awards = progress(
+                game.id,
+                type === "finishDay" ? value : undefined,
+              );
+              if (awards.length) setAward(awards.join(" · "));
+            } catch {
+              fail("Could not save arcade stamps.");
+            }
+          }
           if (type === "ready") setReady(true);
           if (type === "share") request(value);
           if (type === "error") fail(value);
@@ -150,7 +202,7 @@ export function Player({ game, close }) {
       controller.abort();
       session.current?.dispose();
     };
-  }, [game]);
+  }, [game, progress]);
   async function share() {
     const url = new URL(location.pathname, location.origin);
     url.searchParams.set("game", game.id);
@@ -168,20 +220,20 @@ export function Player({ game, close }) {
       ref={dialog}
       onClose={async () => {
         await session.current?.close();
-        close();
+        close(dialog.current.returnValue);
       }}
       aria-label={game.title}
     >
-      <div className="row">
-        <h2>{game.title}</h2>
-        <Button
-          className="filter"
-          aria-label="Close"
-          onClick={() => dialog.current.close()}
-        >
-          <X />
+      {award && (
+        <div className="award" role="status">
+          ★ Arcade stamp · {award}
+        </div>
+      )}
+      {(!ready || error) && (
+        <Button className="filter" onClick={() => dialog.current.close()}>
+          Back to arcade
         </Button>
-      </div>
+      )}
       {error ? (
         <p role="alert">{error}</p>
       ) : (

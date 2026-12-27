@@ -37,7 +37,8 @@ function Brand({ mascot = "horse-mascot.png" }) {
 }
 
 function App() {
-  const { games, active, open, close } = useGames();
+  const { games, active, open, close, book, setBook, earned, progress } =
+    useGames();
   return (
     <div id="home">
       <header>
@@ -85,14 +86,20 @@ function App() {
             </a>
           </div>
         </section>
-        <Arcade games={games} open={open} />
+        <Arcade
+          games={games}
+          open={open}
+          book={book}
+          setBook={setBook}
+          earned={earned}
+        />
         <section className="wrap" id="creators">
           <h2>
             <CodeXml /> For creators
           </h2>
           <p>
-            We’re making games for the arcade ourselves. There’s room for yours,
-            too.
+            Making a game just for fun? AI-assisted games are welcome here. Give
+            yours a few rounds, then send it our way.
           </p>
           <div className="cards">
             <article>
@@ -129,7 +136,9 @@ function App() {
         <Brand />
         <a href="#home">Back to top ↑</a>
       </footer>
-      {active !== null && <Player game={active} close={close} />}
+      {active !== null && (
+        <Player progress={progress} game={active} close={close} />
+      )}
     </div>
   );
 }
