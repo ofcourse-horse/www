@@ -3,19 +3,18 @@ import { catalog, mount } from "@ofcourse-horse/sdk";
 import { Button } from "@usefragments/ui";
 import { Gamepad2, Play, X, Zap } from "lucide-react";
 
-const pages = "https://ofcourse-horse.github.io/games/";
-const custom = "https://games.ofcourse.horse/";
-const root = import.meta.env.VITE_GAMES_URL || pages;
+const root = import.meta.env.VITE_GAMES_URL || "https://games.ofcourse.horse/";
 async function read(url, signal) {
   const response = await fetch(url, {
     signal,
     credentials: "omit",
+    redirect: "error",
     referrerPolicy: "no-referrer",
     cache: "no-cache",
   });
   if (!response.ok) throw Error("Game server unavailable");
   const resolved = new URL(response.url);
-  if (![new URL(root).origin, new URL(custom).origin].includes(resolved.origin))
+  if (new URL(root).origin !== resolved.origin)
     throw Error("Unexpected game origin");
   return { data: await response.json(), url: resolved };
 }
