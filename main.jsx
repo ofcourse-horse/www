@@ -79,8 +79,8 @@ function App() {
             Think you can fix <em>rush hour?</em>
           </h1>
           <p>
-            Run a train station, work the toll booths or raise the drawbridges. <br />
-            Play all three games free in your browser.
+            Run a train station, raise the drawbridges, drive a cab and more. <br />
+            Every game is free to play in your browser.
           </p>
           <div className="actions">
             <a href="#arcade">
@@ -106,7 +106,7 @@ function App() {
             <CodeXml /> For creators
           </h2>
           <p>
-            We made the first three games. Want to make the next one?
+            We made the first few games. Want to make the next one?
             AI-assisted games are welcome, too.
           </p>
           <div className="cards">
