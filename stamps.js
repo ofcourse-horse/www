@@ -5,11 +5,11 @@ export const trio = [
   "bridge-is-up",
 ];
 export const challenges = [
-  ["tour", "Day tripper", "Finish a day in all three games"],
-  ["same", "Rush hour", "Finish a day in each game on the same calendar day"],
-  ["each", "Collector", "Earn a stamp in each game"],
-  ["d5", "Seasoned", "Reach day 5 in all three games"],
-  ["d10", "Nothing runs on time", "Reach day 10 in all three games"],
+  ["tour", "Day tripper", "Finish a day at the train station, toll plaza and drawbridges"],
+  ["same", "Rush hour", "Finish a day at the train station, toll plaza and drawbridges on the same calendar day"],
+  ["each", "Collector", "Earn a stamp at the train station, toll plaza and drawbridges"],
+  ["d5", "Seasoned", "Reach day 5 at the train station, toll plaza and drawbridges"],
+  ["d10", "Nothing runs on time", "Reach day 10 at the train station, toll plaza and drawbridges"],
   ["s25", "Stamp album", "Collect 25 stamps across the arcade"],
   ["s50", "Philatelist", "Collect 50 stamps across the arcade"],
 ];
