@@ -30,14 +30,19 @@ const faq = [
 function Brand({ mascot = "horse-mascot.png" }) {
   return (
     <a className="brand" href="#home">
-      <img src={`${import.meta.env.BASE_URL}${mascot}`} alt="" />
+      <img
+        src={`${import.meta.env.BASE_URL}${mascot}`}
+        alt=""
+        width="49"
+        height="49"
+      />
       ofcourse<span>.horse</span>
     </a>
   );
 }
 
 function App() {
-  const { games, active, open, close, book, setBook, earned, progress } =
+  const { games, retry, active, open, close, book, setBook, earned, progress } =
     useGames();
   return (
     <div id="home">
@@ -66,6 +71,8 @@ function App() {
           <img
             className="logo"
             src={`${import.meta.env.BASE_URL}logo.png`}
+            width="2172"
+            height="724"
             alt="ofcourse.horse"
           />
           <h1>
@@ -88,6 +95,7 @@ function App() {
         </section>
         <Arcade
           games={games}
+          retry={retry}
           open={open}
           book={book}
           setBook={setBook}
