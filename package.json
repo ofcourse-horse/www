@@ -2,7 +2,7 @@
   "name": "ofcourse-horse-www",
   "version": "0.1.0",
   "private": true,
-  "description": "Marketing site for ofcourse.horse: a home for games and animations that run in the browser, no plugins.",
+  "description": "The ofcourse.horse browser arcade and game player.",
   "type": "module",
   "scripts": {
     "dev": "vite --port 4321",

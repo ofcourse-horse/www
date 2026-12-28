@@ -5,6 +5,18 @@ import { Gamepad2, Play, Zap } from "lucide-react";
 
 import { collected, updateBook, challenges } from "./stamps";
 const root = import.meta.env.VITE_GAMES_URL || "https://games.ofcourse.horse/";
+const minimumGameLoadMs = 2000;
+
+function gameUrl(game) {
+  const url = new URL(location.pathname, location.origin);
+  url.searchParams.set("game", game.id);
+  return url.href;
+}
+
+function linkedGame(games) {
+  const id = new URLSearchParams(location.search).get("game");
+  return games.find((game) => game.id === id) ?? null;
+}
 
 function Loader({ label }) {
   return (
@@ -59,7 +71,18 @@ export function useGames() {
     },
     [games],
   );
-  const [active, open] = useState(null);
+  const [active, setActive] = useState(null);
+  function open(game) {
+    history.pushState({ fromArcade: true }, "", gameUrl(game));
+    setActive(game);
+  }
+  useEffect(() => {
+    // An open player handles Back itself so it can flush saves before unmount.
+    if (!games || active) return;
+    const restore = () => setActive(linkedGame(games));
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [games, active]);
   useEffect(() => {
     const controller = new AbortController();
     read(new URL("catalog.json", root), controller.signal)
@@ -72,8 +95,7 @@ export function useGames() {
         } catch {
           /* Storage may be disabled. */
         }
-        const id = new URLSearchParams(location.search).get("game");
-        if (id) open(list.find((g) => g.id === id) || null);
+        setActive(linkedGame(list));
       })
       .catch(() => {
         if (!controller.signal.aborted) setGames([]);
@@ -82,12 +104,21 @@ export function useGames() {
   }, [attempt]);
   function close(destination) {
     setBook(destination === "stamps");
-    requestAnimationFrame(() =>
-      document.querySelector("#arcade")?.scrollIntoView(),
-    );
-    if (new URLSearchParams(location.search).has("game"))
-      history.replaceState(null, "", location.pathname + "#arcade");
-    open(null);
+    setActive(null);
+    if (linkedGame(games) !== active) return;
+    const scroll = () => document.querySelector("#arcade")?.scrollIntoView();
+    if (history.state?.fromArcade) {
+      window.addEventListener("popstate", () => requestAnimationFrame(scroll), {
+        once: true,
+      });
+      history.back();
+    } else {
+      const url = new URL(location.href);
+      url.searchParams.delete("game");
+      url.hash = "arcade";
+      history.replaceState(null, "", url);
+      requestAnimationFrame(scroll);
+    }
   }
   return { games, retry, active, open, close, book, setBook, earned, progress };
 }
@@ -119,7 +150,9 @@ export function Arcade({ games, retry, open, book, setBook, earned }) {
             Arcade stamps · {Object.keys(earned).length} / {challenges.length}
           </h3>
           <p>
-            Take a shift at the station, the toll plaza and the drawbridges.
+            Earn stamps as you play. To get <strong>Day tripper</strong>, finish
+            one day at the train station, one at the toll plaza and one at the
+            drawbridges.
           </p>
           <ul>
             {challenges.map(([id, title, hint]) => (
@@ -163,7 +196,23 @@ export function Arcade({ games, retry, open, book, setBook, earned }) {
                 ))}
               </article>
             ) : (
-              <button className="card" key={game.id} onClick={() => open(game)}>
+              <a
+                className="card"
+                key={game.id}
+                href={gameUrl(game)}
+                onClick={(event) => {
+                  if (
+                    event.button !== 0 ||
+                    event.ctrlKey ||
+                    event.metaKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  )
+                    return;
+                  event.preventDefault();
+                  open(game);
+                }}
+              >
                 <img
                   width="640"
                   height="360"
@@ -179,7 +228,7 @@ export function Arcade({ games, retry, open, book, setBook, earned }) {
                   <Play fill="currentColor" />
                 </span>
                 <span className="caption">{game.description}</span>
-              </button>
+              </a>
             );
           })}
         </div>
@@ -204,13 +253,22 @@ export function Player({ game, close, progress }) {
     [ready, setReady] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    dialog.current.showModal();
-  }, []);
+    const player = dialog.current;
+    player.showModal();
+    const leaveOnBack = () => {
+      if (new URLSearchParams(location.search).get("game") !== game.id)
+        player.close();
+    };
+    window.addEventListener("popstate", leaveOnBack);
+    return () => window.removeEventListener("popstate", leaveOnBack);
+  }, [game]);
   useEffect(() => {
     if (ready) frame.current.focus();
   }, [ready]);
   useEffect(() => {
     const controller = new AbortController();
+    const revealAt = performance.now() + minimumGameLoadMs;
+    let reveal;
     read(game.entry, controller.signal)
       .then(({ data }) => {
         if (controller.signal.aborted || !dialog.current.open) return;
@@ -227,26 +285,34 @@ export function Player({ game, close, progress }) {
               fail("Could not save arcade stamps.");
             }
           }
-          if (type === "ready") setReady(true);
+          if (type === "ready") {
+            const remaining = Math.ceil(revealAt - performance.now());
+            if (remaining > 0)
+              reveal = setTimeout(() => setReady(true), remaining);
+            else setReady(true);
+          }
           if (type === "share") request(value);
-          if (type === "error") fail(value);
+          if (type === "error") {
+            clearTimeout(reveal);
+            fail(value);
+          }
         });
       })
       .catch(() => {
         if (!controller.signal.aborted) fail("Game unavailable.");
       });
     return () => {
+      clearTimeout(reveal);
       controller.abort();
       session.current?.dispose();
       session.current = null;
     };
   }, [game, progress, attempt]);
   async function share() {
-    const url = new URL(location.pathname, location.origin);
-    url.searchParams.set("game", game.id);
+    const url = gameUrl(game);
     try {
-      if (navigator.share) await navigator.share({ text, url: url.href });
-      else await navigator.clipboard.writeText(text + " " + url.href);
+      if (navigator.share) await navigator.share({ text, url });
+      else await navigator.clipboard.writeText(text + " " + url);
       request("");
     } catch (e) {
       if (e.name !== "AbortError") fail("Sharing unavailable in this browser.");

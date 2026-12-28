@@ -9,20 +9,20 @@ import { Skyline } from "./sky";
 import { Arcade, Player, useGames } from "./arcade";
 const faq = [
   [
-    "What can I play?",
-    "In Everything is delayed, decide whether to hold a train for a few more riders. In Nobody has exact change, choose which toll booths to open as rush hour hits. In Bridge is up, raise the drawbridge for a sailboat and watch the line of cars grow.",
-  ],
-  [
-    "Will every game be about transit?",
-    "No. Transit is just our opening act. We’ll add other kinds of games as the arcade grows.",
-  ],
-  [
     "Do I need to install anything?",
-    "Just open a game in your browser. No Flash, plugins or app store trips.",
+    "Nope. Pick a game and it opens in your browser. No plugins or account required.",
   ],
   [
-    "Where are my saves?",
-    "Saves and stamps live in this browser on this device. Clearing site data will erase them.",
+    "Can I send a game to a friend?",
+    "Open the game and copy the address from your browser. The link takes your friend straight to the game. Your save stays with you.",
+  ],
+  [
+    "Where’s my progress?",
+    "Your saves and stamps stay in this browser on this device. They won’t sync to another device, and clearing site data erases them.",
+  ],
+  [
+    "Does my game have to be about transit?",
+    "No. We started with trains, toll booths and drawbridges. We’d love to see what you come up with, from deep-sea fishing to competitive gardening.",
   ],
   ["Does a horse count as transit?", "Of course."],
 ];
@@ -76,16 +76,16 @@ function App() {
             alt="ofcourse.horse"
           />
           <h1>
-            The internet is your <em>arcade.</em>
+            Think you can fix <em>rush hour?</em>
           </h1>
           <p>
-            Small games and animations, right in your browser. <br />
-            Our first three games put you in charge of rush hour.
+            Run a train station, work the toll booths or raise the drawbridges. <br />
+            Play all three games free in your browser.
           </p>
           <div className="actions">
             <a href="#arcade">
               <Gamepad2 />
-              Play a game
+              Pick a game
             </a>
             <a href="#creators">
               <CodeXml />
@@ -106,24 +106,26 @@ function App() {
             <CodeXml /> For creators
           </h2>
           <p>
-            Making a game just for fun? AI-assisted games are welcome here. Give
-            yours a few rounds, then send it our way.
+            We made the first three games. Want to make the next one?
+            AI-assisted games are welcome, too.
           </p>
           <div className="cards">
             <article>
-              <h3>01 &nbsp; Make a game</h3>Build something people can play in a
-              browser. Trains are optional.
+              <h3>01 &nbsp; Start small</h3>Fork the{" "}
+              <a href="https://github.com/ofcourse-horse/games">games repo</a>{" "}
+              and use the starter template. One good idea is plenty.
             </article>
             <article>
-              <h3>02 &nbsp; Open a pull request</h3>Follow the{" "}
+              <h3>02 &nbsp; Give it a spin</h3>Play a few rounds in the local
+              player. Try the phone layout, check the controls and run the
+              tests.
+            </article>
+            <article>
+              <h3>03 &nbsp; Send it in</h3>Follow the{" "}
               <a href="https://github.com/ofcourse-horse/games/blob/main/CONTRIBUTING.md">
                 contributor guide
-              </a>
-              . Tell us how to play and what to try first.
-            </article>
-            <article>
-              <h3>03 &nbsp; Review together</h3>We’ll play your game and discuss
-              any changes with you in the pull request before it goes live.
+              </a>{" "}
+              to open a pull request. We review every game before it goes live.
             </article>
           </div>
         </section>
